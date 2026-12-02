@@ -10,13 +10,14 @@ import {
   Session,
 } from "@supabase/supabase-js";
 import { UpdatePasswordFormData } from "@/utils/form-schema";
-import { getURL } from "@/lib/utils";
+import { safeRedirectPath } from "@/lib/utils";
+import { getRequestOrigin } from "@/lib/server-url";
 
 export async function signin(
   formData: FormData,
   callbackForDesktopApp: string,
 ) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const data: SignInWithPasswordCredentials = {
     email: formData.get("email") as string,
@@ -38,7 +39,8 @@ export async function signin(
       `/dashboard?callback=${encodeURIComponent(callbackForDesktopApp)}`,
     );
   }
-  redirect(`/dashboard`);
+
+  redirect(safeRedirectPath(formData.get("next")?.toString()));
 }
 
 // Flow: User signs up with email and password
@@ -54,11 +56,17 @@ export async function signinWithOAuth(
   provider: Provider,
   callbackForDesktopApp: string | string[] = "",
 ) {
-  const supabase = createClient();
+  const supabase = await createClient();
+
+  // Derive the redirect target from the incoming request so it always matches
+  // the domain the user is actually on (production, preview, or localhost).
+  const origin = await getRequestOrigin();
 
   const redirectToUrl = callbackForDesktopApp
-    ? `${getURL()}/auth/callback?callback=${callbackForDesktopApp}`
-    : `${getURL()}/auth/callback`;
+    ? `${origin}/auth/callback?callback=${encodeURIComponent(
+        String(callbackForDesktopApp),
+      )}`
+    : `${origin}/auth/callback`;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: provider,
@@ -80,13 +88,13 @@ export async function signinWithOAuth(
 
 // Reset password
 export async function resetPassword(formData: FormData) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const email = formData.get("email") as string;
   const captchaToken = formData.get("captchaToken") as string;
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${getURL()}/update-password`,
+    redirectTo: `${await getRequestOrigin()}/update-password`,
     captchaToken,
   });
 
@@ -108,7 +116,7 @@ export async function checkEmailExists(data: {
 }
 
 export async function updateUser(formData: UpdatePasswordFormData) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { error } = await supabase.auth.updateUser({
     password: formData.password,
@@ -123,13 +131,13 @@ export async function updateUser(formData: UpdatePasswordFormData) {
 
 // resend confirmation email
 export async function resendConfirmationEmail(email: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { error } = await supabase.auth.resend({
     type: "signup",
     email: email,
     options: {
-      emailRedirectTo: `${getURL()}/dashboard`,
+      emailRedirectTo: `${await getRequestOrigin()}/dashboard`,
     },
   });
 

@@ -1,40 +1,40 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "./utils/supabase/middleware";
-import { createClient } from "@/utils/supabase/server";
+
+const PROTECTED_PREFIXES = ["/dashboard", "/api"];
+// Public API routes that must stay reachable without a session.
+const PUBLIC_API_PREFIXES = ["/api/download", "/api/signup"];
+
+function matchesPrefix(pathname: string, prefixes: string[]) {
+  return prefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 export async function middleware(request: NextRequest) {
-  // update the session as before
-  const response = await updateSession(request);
+  const { response, user } = await updateSession(request);
+  const { pathname, search } = request.nextUrl;
 
-  // Check if the route should be protected
-  const protectedPaths = ["/api"];
-  const excludedPaths = ["/api/download", "/api/signup"];
-  const isProtectedRoute = protectedPaths.some((path) =>
-    request.nextUrl.pathname.startsWith(path),
-  );
-  const isExcludedRoute = excludedPaths.some((path) =>
-    request.nextUrl.pathname.startsWith(path),
-  );
+  const isProtected = matchesPrefix(pathname, PROTECTED_PREFIXES);
+  const isPublicApi = matchesPrefix(pathname, PUBLIC_API_PREFIXES);
 
-  if (isProtectedRoute && !isExcludedRoute) {
-    const supabase = createClient();
-    const {
-      data: { session },
-    } = await supabase.auth.refreshSession();
-
-    if (!session) {
-      // redirect to login page if no session
-      return NextResponse.redirect(new URL("/signin", request.url));
+  if (isProtected && !isPublicApi && !user) {
+    if (pathname.startsWith("/api")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const url = request.nextUrl.clone();
+    url.pathname = "/signin";
+    url.search = "";
+    url.searchParams.set("next", `${pathname}${search}`);
+    return NextResponse.redirect(url);
   }
 
-  // if everything fine return response from updateSession
   return response;
 }
+
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-    "/signin",
-    "/signup",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
