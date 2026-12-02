@@ -8,7 +8,7 @@ import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { HCAPTCHA_SITE_KEY_PUBLIC } from "@/utils/constants";
 import { Button } from "@/components/ui/button";
 import { Input } from "../ui/input";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Form,
   FormField,
@@ -23,6 +23,7 @@ import {
 } from "@/utils/form-schema";
 
 export default function ResetPassword() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -64,8 +65,9 @@ export default function ResetPassword() {
       const response = await resetPassword(formData);
       if (response?.error) {
         setErrorMessage(response.error);
+      } else {
+        router.push("/reset-password?success=true");
       }
-      // No need to handle success case as it will redirect
     } catch (error) {
       setErrorMessage("An unexpected error occurred. Please try again.");
     } finally {
@@ -78,7 +80,7 @@ export default function ResetPassword() {
   return (
     <section className="relative">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="pb-12 pt-32 md:pb-20 md:pt-40">
+        <div className="pt-32 pb-12 md:pt-40 md:pb-20">
           {/* Page header */}
           <div className="mx-auto max-w-3xl pb-12 text-center md:pb-20">
             <h1 className="h1 mb-4">Forgot your password?</h1>
@@ -109,7 +111,7 @@ export default function ResetPassword() {
                 <p className="mb-6 text-lg text-green-500">{successMessage}</p>
                 <Link
                   href="/"
-                  className="text-gray-700 transition duration-150 ease-in-out hover:text-primary-800"
+                  className="hover:text-primary-800 text-gray-700 transition duration-150 ease-in-out"
                   onClick={() => {
                     if (typeof window !== "undefined") {
                       localStorage.removeItem("resetPasswordSuccess");
@@ -174,7 +176,7 @@ export default function ResetPassword() {
                 <div className="mt-6 text-center text-gray-400">
                   <Link
                     href="/"
-                    className="text-gray-700 transition duration-150 ease-in-out hover:text-primary-800"
+                    className="hover:text-primary-800 text-gray-700 transition duration-150 ease-in-out"
                   >
                     Cancel
                   </Link>

@@ -35,12 +35,12 @@ export async function signin(
 
   if (callbackForDesktopApp && res) {
     // if login in from desktop app
-    return redirect(
-      `/dashboard?callback=${encodeURIComponent(callbackForDesktopApp)}`,
-    );
+    return {
+      redirectTo: `/dashboard?callback=${encodeURIComponent(callbackForDesktopApp)}`,
+    };
   }
 
-  redirect(safeRedirectPath(formData.get("next")?.toString()));
+  return { redirectTo: safeRedirectPath(formData.get("next")?.toString()) };
 }
 
 // Flow: User signs up with email and password
@@ -102,7 +102,7 @@ export async function resetPassword(formData: FormData) {
     return { error: error.message };
   }
 
-  redirect("/reset-password?success=true");
+  return { success: true };
 }
 
 export async function checkEmailExists(data: {
@@ -126,7 +126,7 @@ export async function updateUser(formData: UpdatePasswordFormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect("/dashboard");
+  return { success: true };
 }
 
 // resend confirmation email

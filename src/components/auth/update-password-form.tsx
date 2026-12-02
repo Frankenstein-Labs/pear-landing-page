@@ -20,6 +20,7 @@ import { Metadata } from "next";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { updateUser } from "@/app/(auth)/actions";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 export const metadata: Metadata = constructMetadata({
@@ -29,6 +30,7 @@ export const metadata: Metadata = constructMetadata({
 });
 
 const UpdatePasswordForm = () => {
+  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const form = useForm<UpdatePasswordFormData>({
@@ -57,6 +59,8 @@ const UpdatePasswordForm = () => {
       } else {
         toast.success("Password updated successfully.");
         form.reset();
+        router.push("/dashboard");
+        router.refresh();
       }
     } catch (error) {
       setErrorMessage("An unexpected error occurred. Please try again.");
@@ -101,7 +105,7 @@ const UpdatePasswordForm = () => {
           <p className="text-center text-sm text-red-500">{errorMessage}</p>
         )}
         <Button
-          className="mt-6 w-full rounded-md bg-primary-700 text-white-50 hover:bg-primary-800 hover:shadow-sm"
+          className="bg-primary-700 text-white-50 hover:bg-primary-800 mt-6 w-full rounded-md hover:shadow-sm"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Updating password..." : "Update Password"}

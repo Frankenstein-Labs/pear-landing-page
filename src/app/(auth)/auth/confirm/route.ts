@@ -1,8 +1,11 @@
+import { cookies } from "next/headers";
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
-import { createClient } from "@/utils/supabase/server";
 import { safeRedirectPath, safeRedirectTarget } from "@/lib/utils";
+
+type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -22,14 +25,35 @@ export async function GET(request: NextRequest) {
     : next;
 
   if (token_hash && type) {
-    const supabase = await createClient();
+    const cookieStore = await cookies();
+    const cookiesToSet: CookieToSet[] = [];
+    const supabase = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return cookieStore.getAll();
+          },
+          setAll(list) {
+            list.forEach((cookie) => {
+              cookieStore.set(cookie.name, cookie.value, cookie.options);
+              cookiesToSet.push(cookie);
+            });
+          },
+        },
+      },
+    );
 
-    const { error } = await supabase.auth.verifyOtp({
-      type,
-      token_hash,
-    });
+    const { error } = await supabase.auth.verifyOtp({ type, token_hash });
     if (!error) {
-      return NextResponse.redirect(new URL(target, request.nextUrl.origin));
+      const response = NextResponse.redirect(
+        new URL(target, request.nextUrl.origin),
+      );
+      cookiesToSet.forEach(({ name, value, options }) =>
+        response.cookies.set(name, value, options),
+      );
+      return response;
     }
   }
 
