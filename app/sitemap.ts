@@ -6,13 +6,7 @@ const pages: Array<{
   route: string;
   priority: number;
   changeFrequency:
-    | "always"
-    | "hourly"
-    | "daily"
-    | "weekly"
-    | "monthly"
-    | "yearly"
-    | "never";
+    "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
 }> = [
   { route: "/", priority: 1, changeFrequency: "weekly" },
   { route: "/about", priority: 0.8, changeFrequency: "monthly" },

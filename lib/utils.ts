@@ -116,9 +116,16 @@ export const constructMetadata = ({
 };
 
 export const getURL = () => {
+  // `NEXT_PUBLIC_VERCEL_URL` is NOT set automatically by Vercel (only the
+  // server-side `VERCEL_URL`/`VERCEL_PROJECT_PRODUCTION_URL` are). Falling back
+  // to localhost here used to send OAuth and email redirects to
+  // http://localhost:3000 in production.
   let url =
-    process?.env?.NEXT_PUBLIC_SITE_URL ??
-    process?.env?.NEXT_PUBLIC_VERCEL_URL ?? // Automatically set by Vercel.
+    process?.env?.NEXT_PUBLIC_SITE_URL ||
+    process?.env?.VERCEL_PROJECT_PRODUCTION_URL ||
+    process?.env?.NEXT_PUBLIC_VERCEL_URL ||
+    process?.env?.VERCEL_URL ||
+    process?.env?.NEXT_PUBLIC_REDIRECT_URL ||
     "http://localhost:3000";
 
   // Include `https://` when not localhost.
@@ -127,6 +134,48 @@ export const getURL = () => {
   url = url.endsWith("/") ? url.slice(0, -1) : url;
   return url;
 };
+
+// Only allow same-origin relative paths to avoid open redirects.
+export function safeRedirectPath(
+  value: string | null | undefined,
+  fallback = "/dashboard",
+): string {
+  if (!value) return fallback;
+  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+  return value;
+}
+
+const CUSTOM_REDIRECT_PROTOCOLS = [
+  "pearai:",
+  "vscode:",
+  "code-oss:",
+  "vscode-insiders:",
+];
+
+// Accepts a relative path, a same-origin absolute URL, or an allow-listed
+// desktop-app protocol. Used for server-side redirect targets.
+export function safeRedirectTarget(
+  value: string | null | undefined,
+  origin: string,
+  fallback = "/dashboard",
+): string {
+  if (!value) return fallback;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+
+  try {
+    const url = new URL(value);
+    if (CUSTOM_REDIRECT_PROTOCOLS.includes(url.protocol)) return value;
+    if (
+      (url.protocol === "http:" || url.protocol === "https:") &&
+      url.origin === origin
+    ) {
+      return value;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
 
 export function capitalizeInital(input: unknown): string | undefined {
   if (typeof input !== "string") {

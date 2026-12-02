@@ -11,11 +11,11 @@ export const metadata: Metadata = constructMetadata({
 });
 
 export default async function SignUp() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
 
   if (data?.user) {
-    redirect("/");
+    redirect("/dashboard");
   }
   return (
     <>

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from "@/utils/supabase/client";
 import type { SubscriberFeedback } from "@/types/subscriber-feedback";
 import {
   Form,
@@ -27,7 +27,7 @@ type FeedbackFormValues = z.infer<typeof formSchema>;
 
 export function SubscriberFeedbackForm() {
   const router = useRouter();
-  const supabase = createClientComponentClient();
+  const supabase = createClient();
 
   const form = useForm<FeedbackFormValues>({
     resolver: zodResolver(formSchema),

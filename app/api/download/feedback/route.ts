@@ -6,7 +6,7 @@ import { TEST_MODE_ENABLED } from "@/utils/constants";
 const PEARAI_SERVER_URL = process.env.PEARAI_SERVER_URL;
 
 export async function POST(request: NextRequest) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   try {
     const feedback = (await request.json()) as DownloadFeedback;

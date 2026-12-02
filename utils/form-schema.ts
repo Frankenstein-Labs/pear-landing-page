@@ -30,7 +30,7 @@ export const signUpSchema = z.object({
   password: passwordSchema.shape.password,
   heard_about_us: z
     .string({
-      required_error: "Please tell us how you heard about us.",
+      error: "Please tell us how you heard about us.",
     })
     .max(30, { message: "Message too long" }),
 });

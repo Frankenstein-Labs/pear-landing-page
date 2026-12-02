@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from "@/utils/supabase/client";
 import {
   Form,
   FormControl,
@@ -30,7 +30,7 @@ const formSchema = z.object({
   email: z.string().email("Enter a valid email address."),
   discord: z.string().min(2, "Please enter your Discord username."),
   os: z.enum(["Windows", "Mac M-Chip", "Mac Intel Chip", "Linux"], {
-    errorMap: () => ({ message: "Select your Operating System." }),
+    error: "Select your Operating System.",
   }),
   experience: z.enum(
     [
@@ -39,7 +39,7 @@ const formSchema = z.object({
       "Intermediate (3-5 years)",
       "Advanced (5+ years)",
     ],
-    { errorMap: () => ({ message: "Select your coding experience level." }) },
+    { error: "Select your coding experience level." },
   ),
 });
 
@@ -47,7 +47,7 @@ type BetaTesterFormValues = z.infer<typeof formSchema>;
 
 export function BetaTesterSignupForm() {
   const router = useRouter();
-  const supabase = createClientComponentClient();
+  const supabase = createClient();
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");

@@ -10,7 +10,7 @@ type GetUserSubscriptionResult = {
 };
 
 export async function getUserAndSubscription(): Promise<GetUserSubscriptionResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData?.user) {
@@ -21,8 +21,15 @@ export async function getUserAndSubscription(): Promise<GetUserSubscriptionResul
       redirect: "/signin",
     };
   }
-  const { data: sessionData } = await supabase.auth.refreshSession();
-  const openAppQueryParams = `accessToken=${sessionData?.session?.access_token}&refreshToken=${sessionData?.session?.refresh_token}`;
+  // Do NOT call refreshSession() from a Server Component: the rotated refresh
+  // token cannot be persisted (cookies are read-only here), which silently
+  // invalidates the session. Middleware already refreshes the session, so we
+  // only read the current one.
+  const { data: sessionData } = await supabase.auth.getSession();
+  const openAppQueryParams = new URLSearchParams({
+    accessToken: sessionData?.session?.access_token ?? "",
+    refreshToken: sessionData?.session?.refresh_token ?? "",
+  }).toString();
 
   // Fetch the most recent user subscription data in case there are multiple
   const { data: subscriptionData, error } = await supabase

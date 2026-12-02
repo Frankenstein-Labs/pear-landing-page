@@ -1,10 +1,5 @@
 export type AllowedProtocol =
-  | "http:"
-  | "https:"
-  | "pearai:"
-  | "vscode:"
-  | "code-oss:"
-  | "vscode-insiders:";
+  "http:" | "https:" | "pearai:" | "vscode:" | "code-oss:" | "vscode-insiders:";
 
 export interface OpenAppParams {
   [key: string]: string;
