@@ -1,4 +1,5 @@
 {
+  "installCommand": "yarn install --no-frozen-lockfile",
   "rewrites": [
     {
       "source": "/docs/:path*",
