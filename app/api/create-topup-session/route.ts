@@ -8,7 +8,7 @@ import { TEST_MODE_ENABLED } from "@/utils/constants";
 const PEARAI_SERVER_URL = process.env.PEARAI_SERVER_URL;
 
 async function createTopUpSession(request: NextRequest & { user: User }) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   try {
     const { amount } = await request.json();

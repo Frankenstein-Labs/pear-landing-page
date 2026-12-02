@@ -7,7 +7,7 @@ import { NextResponse, NextRequest } from "next/server";
 const PEARAI_SERVER_URL = process.env.PEARAI_SERVER_URL;
 
 async function cancelSubscription(request: NextRequest & { user: User }) {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   try {
     const { subscriptionId, feedback } = await request.json();

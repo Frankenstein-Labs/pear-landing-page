@@ -3,7 +3,7 @@ import { withAuth } from "@/utils/withAuth";
 import { createClient } from "@/utils/supabase/server";
 
 const getDashboardUsage = async (request: NextRequest) => {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   try {
     const {

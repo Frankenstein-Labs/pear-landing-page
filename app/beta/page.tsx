@@ -10,7 +10,7 @@ export const metadata: Metadata = constructMetadata({
 });
 
 export default async function Beta() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
