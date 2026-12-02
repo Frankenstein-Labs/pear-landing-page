@@ -11,7 +11,7 @@ export const metadata: Metadata = constructMetadata({
 });
 
 export default async function UpdatePasswordPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const { data, error } = await supabase.auth.getUser();
   if (error || !data?.user) {

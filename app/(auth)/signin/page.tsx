@@ -12,23 +12,25 @@ export const metadata: Metadata = constructMetadata({
 });
 
 interface SignInProps {
-  searchParams: {
+  searchParams: Promise<{
     callback?: string;
     [key: string]: string | string[] | undefined;
-  };
+  }>;
 }
 
 export default async function SignIn({ searchParams }: SignInProps) {
-  const supabase = createClient();
+  const params = await searchParams;
+  const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
 
   if (data?.user) {
-    if (searchParams.callback?.includes("://pearai.pearai/auth")) {
+    if (params.callback?.includes("://pearai.pearai/auth")) {
       // Redirect to dashboard page with callback for desktop app
-      redirect("/dashboard?callback=" + searchParams.callback);
-    } else {
-      redirect("/");
+      redirect("/dashboard?callback=" + params.callback);
     }
+    // An authenticated user should land on their dashboard, never on the
+    // marketing homepage (that made successful logins look like failures).
+    redirect("/dashboard");
   }
   return (
     <>
