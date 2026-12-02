@@ -3,7 +3,6 @@ import "./globals.css";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { PHProvider } from "./providers";
-import Header from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
 import PostHogPageView from "./PostHogPageViewClient";
 import { Analytics } from "@vercel/analytics/react";
@@ -28,7 +27,6 @@ export default function RootLayout({
           >
             <PostHogPageView />
             <div className="flex min-h-screen flex-col overflow-hidden">
-              <Header />
               {children}
               <Toaster position="bottom-right" richColors />
               <Analytics />

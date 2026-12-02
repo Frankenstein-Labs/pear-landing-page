@@ -5,9 +5,9 @@ import { constructMetadata } from "@/lib/utils";
 import { Metadata } from "next/types";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Dashboard",
-  description: "Manage your account, billing, and team preferences.",
-  canonical: "/dashboard",
+  title: "Billing & Subscriptions",
+  description: "Manage your subscription, credits and invoices.",
+  canonical: "/dashboard/billing",
 });
 
 export default async function Dashboard() {
