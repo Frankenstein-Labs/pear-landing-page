@@ -5,13 +5,7 @@ import { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
-import Footer from "@/components/footer";
-
-export default function DefaultLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function AosProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AOS.init({
       once: true,
@@ -19,12 +13,7 @@ export default function DefaultLayout({
       duration: 600,
       easing: "ease-out-sine",
     });
-  });
+  }, []);
 
-  return (
-    <>
-      <main className="grow">{children}</main>
-      <Footer />
-    </>
-  );
+  return <>{children}</>;
 }

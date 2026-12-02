@@ -47,7 +47,6 @@ type BetaTesterFormValues = z.infer<typeof formSchema>;
 
 export function BetaTesterSignupForm() {
   const router = useRouter();
-  const supabase = createClient();
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");
@@ -69,6 +68,7 @@ export function BetaTesterSignupForm() {
     setError(null);
 
     try {
+      const supabase = createClient();
       // Insert application via Supabase (like subscriber feedback)
       const { error: dbError } = await supabase
         .from("beta_tester_applications")
