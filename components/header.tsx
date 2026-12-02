@@ -75,7 +75,7 @@ const ListItem = forwardRef<
 ListItem.displayName = "ListItem";
 
 export default async function Header() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error,
@@ -83,7 +83,7 @@ export default async function Header() {
 
   const handleSignOut = async () => {
     "use server";
-    const supabase = createClient();
+    const supabase = await createClient();
     await supabase.auth.signOut();
     redirect("/");
   };

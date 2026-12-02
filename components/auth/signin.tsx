@@ -31,6 +31,7 @@ export default function SignIn() {
   const captcha = useRef<HCaptcha>(null);
   const searchParams = useSearchParams();
   const callbackForDesktopApp = searchParams?.get("callback") ?? "";
+  const nextPath = searchParams?.get("next") ?? "";
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -55,6 +56,7 @@ export default function SignIn() {
       formData.append("email", data.email);
       formData.append("password", data.password);
       formData.append("captchaToken", captchaToken);
+      formData.append("next", nextPath);
 
       const response = await signin(formData, callbackForDesktopApp);
       if (response?.error) {

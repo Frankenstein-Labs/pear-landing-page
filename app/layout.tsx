@@ -5,14 +5,10 @@ import { GeistMono } from "geist/font/mono";
 import { PHProvider } from "./providers";
 import Header from "@/components/header";
 import { Toaster } from "@/components/ui/sonner";
-import dynamic from "next/dynamic";
+import PostHogPageView from "./PostHogPageViewClient";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "next-themes";
-
-const PostHogPageView = dynamic(() => import("./PostHogPageView"), {
-  ssr: false,
-});
 
 export default function RootLayout({
   children,
@@ -39,7 +35,6 @@ export default function RootLayout({
               <SpeedInsights />
             </div>
           </ThemeProvider>
-          <Analytics />
         </body>
       </PHProvider>
     </html>

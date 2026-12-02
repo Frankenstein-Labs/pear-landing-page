@@ -7,8 +7,13 @@ import Footer from "@/components/footer";
 export const generateStaticParams = async () =>
   posts.map((post) => ({ slug: post.url.split("/").pop() }));
 
-export const generateMetadata = ({ params }: { params: { slug: string } }) => {
-  const post = posts.find((post) => post.url.endsWith(params.slug));
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) => {
+  const { slug } = await params;
+  const post = posts.find((post) => post.url.endsWith(slug));
 
   if (!post) notFound();
 
@@ -20,8 +25,13 @@ export const generateMetadata = ({ params }: { params: { slug: string } }) => {
   });
 };
 
-const PostLayout = ({ params }: { params: { slug: string } }) => {
-  const post = posts.find((post) => post.url.endsWith(params.slug));
+const PostLayout = async ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) => {
+  const { slug } = await params;
+  const post = posts.find((post) => post.url.endsWith(slug));
 
   if (!post) notFound();
 
