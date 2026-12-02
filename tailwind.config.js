@@ -1,16 +1,22 @@
 /** @type {import('tailwindcss').Config} */
 
 import svgToDataUri from "mini-svg-data-uri";
-import flattenColorPalette from "tailwindcss/lib/util/flattenColorPalette";
+function flattenColorPalette(colors) {
+  return Object.assign(
+    {},
+    ...Object.entries(colors ?? {}).flatMap(([color, value]) =>
+      typeof value === "object" && value !== null && !Array.isArray(value)
+        ? Object.entries(flattenColorPalette(value)).map(([key, val]) => ({
+            [`${color}-${key}`]: val,
+          }))
+        : { [color]: value },
+    ),
+  );
+}
 
 module.exports = {
   darkMode: ["class"],
-  content: [
-    
-    
-    
-    "./src/**/*.{ts,tsx}",
-  ],
+  content: ["./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
     container: {

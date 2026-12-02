@@ -11,7 +11,7 @@ function matchesPrefix(pathname: string, prefixes: string[]) {
   );
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { response, user } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
 
