@@ -21,7 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { SignInFormData, signInSchema } from "@/utils/form-schema";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useToggle } from "@/hooks/useToggle";
 
 export default function SignIn() {
@@ -29,6 +29,7 @@ export default function SignIn() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string>();
   const captcha = useRef<HCaptcha>(null);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackForDesktopApp = searchParams?.get("callback") ?? "";
   const nextPath = searchParams?.get("next") ?? "";
@@ -61,8 +62,9 @@ export default function SignIn() {
       const response = await signin(formData, callbackForDesktopApp);
       if (response?.error) {
         setErrorMessage(response.error);
-      } else {
-        form.reset();
+      } else if (response?.redirectTo) {
+        router.push(response.redirectTo);
+        router.refresh();
       }
     } catch (error) {
       setErrorMessage("An unexpected error occurred. Please try again.");
@@ -87,8 +89,8 @@ export default function SignIn() {
   return (
     <section className="relative">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="pb-12 pt-32 md:pb-20 md:pt-40">
-          <div className="md:pb-17 mx-auto max-w-3xl pb-10 text-center text-3xl lg:text-4xl">
+        <div className="pt-32 pb-12 md:pt-40 md:pb-20">
+          <div className="mx-auto max-w-3xl pb-10 text-center text-3xl md:pb-17 lg:text-4xl">
             <h1 className="h1">Welcome back</h1>
           </div>
 
@@ -105,7 +107,7 @@ export default function SignIn() {
                 variant="authgroup"
                 className="relative flex w-full items-center rounded-md px-0"
               >
-                <GoogleLogoColored className="text-white mx-1 h-4 w-4 shrink-0" />
+                <GoogleLogoColored className="mx-1 h-4 w-4 shrink-0 text-white" />
                 <span className="">Sign in with Google</span>
               </Button>
             </form>
@@ -238,7 +240,7 @@ export default function SignIn() {
               Don&apos;t have an account?{" "}
               <Link
                 href="/signup"
-                className="text-gray-800 transition duration-150 ease-in-out hover:text-primary-800"
+                className="hover:text-primary-800 text-gray-800 transition duration-150 ease-in-out"
               >
                 Sign up
               </Link>
