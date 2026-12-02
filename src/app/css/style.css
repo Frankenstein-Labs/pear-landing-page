@@ -1,14 +1,13 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
+@import "tailwindcss";
+@config "../../../tailwind.config.js";
 
 /* Additional styles */
-@import "additional-styles/utility-patterns.css";
-@import "additional-styles/range-slider.css";
-@import "additional-styles/toggle-switch.css";
-@import "additional-styles/theme.css";
-@import "additional-styles/rainbow-animation.css";
+@import "./additional-styles/utility-patterns.css";
+@import "./additional-styles/range-slider.css";
+@import "./additional-styles/toggle-switch.css";
+@import "./additional-styles/theme.css";
+@import "./additional-styles/rainbow-animation.css";
 
-@import "tailwindcss/utilities";
 /* Additional Tailwind directives: https://tailwindcss.com/docs/functions-and-directives/#responsive */
 @layer utilities {
   .rtl {
